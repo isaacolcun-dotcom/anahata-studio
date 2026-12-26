@@ -2,24 +2,12 @@
 import * as L from './logic.js';
 import { UserError } from './logic.js';
 import { printReceipt } from './receipt.js';
+import { $, Safe, TYPE, cap, date, html, icon, money, out, plural } from './html.js';
 
-// ── HTML seguro: todo valor insertado se escapa salvo lo creado con html`` ──
-class Safe { constructor(s) { this.s = s; } }
-const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const out = v => v instanceof Safe ? v.s : Array.isArray(v) ? v.map(out).join('') : v == null || v === false ? '' : esc(v);
-const html = (p, ...v) => new Safe(p.reduce((a, s, i) => a + s + (i < v.length ? out(v[i]) : ''), ''));
-const $ = (s, r = document) => r.querySelector(s);
-
-const money = v => `$${Number(v).toLocaleString('es-MX')}`;
-const date = (d, o) => new Date(d).toLocaleDateString('es-MX', o);
-const cap = s => s[0].toUpperCase() + s.slice(1);
-const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-const TYPE = { yoga: 'Yoga', pole: 'Pole' };
 const TABS = [['hoy', 'Hoy', 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z'], ['calendario', 'Calendario', 'M4 9h16M8 3v4m8-4v4M4 5h16v15H4Z'],
   ['estudiantes', 'Estudiantes', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.5-4 3.500-5 7-5s6.500 1 7 5'], ['ventas', 'Ventas', 'M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6m-6 4h6'],
   ['paquetes', 'Paquetes', 'M4 8l8-4 8 4v8l-8 4-8-4Zm0 0 8 4 8-4m-8 4v8']];
 const GEAR = 'M4 7h9m4 0h3M4 17h3m4 0h9M15 4.500v5m-6 5v5';
-const icon = d => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ALIAS = { calendar: 'calendario', students: 'estudiantes' };
 
 let store, D = null, cached = true, busy = false, online = navigator.onLine;
@@ -201,6 +189,7 @@ function studentDialog(id) {
       <div class="tools"><button class="btn primary" data-do="sell" data-id="${id}">Vender paquete</button><button class="btn" data-do="student-edit" data-id="${id}">Editar datos</button></div>
       <h3>Paquetes</h3>${s.packages.length ? html`<ul class="pkgs">${[...s.packages].reverse().map(p => { const e = L.expiresAt(p), late = p.remaining > 0 && e < new Date();
         return html`<li><span class="grow"><b>${p.label}</b><small>Comprado el ${date(p.purchasedAt, { day: 'numeric', month: 'long' })}. ${p.remaining ? `${late ? 'Venció' : 'Vence'} el ${date(e, { day: 'numeric', month: 'long' })}.` : 'Terminado.'}</small><span class="meter"><i style="width:${p.remaining / p.total * 100}%"></i></span></span><span class="left ${late ? 'low' : ''}"><b>${p.remaining}</b> de ${p.total}</span><button class="icon" data-do="drop-package" data-id="${id}" data-pid="${p.id}" aria-label="Eliminar paquete ${p.label}">✕</button></li>`; })}</ul>` : html`<p class="muted">Aún no ha comprado paquetes.</p>`}
+      <h3>Vista de estudiante</h3>${s.email ? html`<p class="muted">Puede entrar con la cuenta de Google ${s.email}.</p><button class="btn" data-do="share">Copiar enlace de acceso</button>` : html`<p class="muted">Agrega su correo de Google en Editar datos para que pueda entrar y reservar.</p>`}
       <footer class="dlg-foot"><button class="btn danger-text" data-do="student-delete" data-id="${id}">Eliminar estudiante</button></footer>`, { refresh: draw });
   };
   draw();
@@ -264,7 +253,8 @@ function settings() {
   openDialog(html`${head('Ajustes')}<section class="setting"><h3>Copia de seguridad</h3><p>Descarga un archivo con estudiantes, paquetes, citas y recibos. Contiene datos personales: guárdalo en un lugar privado.</p><div class="tools"><button class="btn primary" data-do="backup">Descargar copia</button><button class="btn" data-do="restore">Restaurar una copia</button></div></section>
     <section class="setting"><h3>Horario de clases</h3><p>Cambia las horas y el tipo de clase de cada día.</p><button class="btn" data-do="schedule">Editar horario</button></section>
     ${installEvent && html`<section class="setting"><h3>Instalar</h3><p>Abre Anahata como una app en este dispositivo.</p><button class="btn" data-do="install">Instalar app</button></section>`}
-    <section class="setting"><h3>Borrar historial</h3><p>Elimina todos los recibos, asistencias y citas. Las estudiantes y sus paquetes se conservan. Antes se descarga una copia.</p><button class="btn danger-text" data-do="clear">Borrar historial</button></section>`);
+    <section class="setting"><h3>Borrar historial</h3><p>Elimina todos los recibos, asistencias y citas. Las estudiantes y sus paquetes se conservan. Antes se descarga una copia.</p><button class="btn danger-text" data-do="clear">Borrar historial</button></section>
+    ${store.signOut && html`<section class="setting"><h3>Sesión</h3><p>${store.account}. Al salir se borran los datos guardados en este dispositivo.</p><button class="btn" data-do="signout">Cerrar sesión</button></section>`}`);
 }
 function download() {
   const a = document.createElement('a'), n = new Date();
@@ -301,6 +291,8 @@ const actions = {
     if (!await ask('¿Reemplazar todos los datos?', `La copia es del ${date(b.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })} y tiene ${plural(n.students.length, 'estudiante')} y ${plural(n.receipts.length, 'recibo')}. Ahora hay ${D.students.length} y ${D.receipts.length}. Antes se descargará una copia de lo actual.`, 'Reemplazar datos', 'RESTAURAR')) return;
     download(); if (await save(() => n, 'Copia restaurada')) closeDialog(); } catch (e) { toast(e instanceof UserError ? e.message : 'No se pudo leer el archivo.', true); } }; i.click(); },
   clear: async () => { if (fresh() && await ask('¿Borrar todo el historial?', `Se eliminarán ${plural(D.receipts.length, 'recibo')} y todas las citas y asistencias. Esta acción no se puede deshacer desde la app, salvo restaurando la copia.`, 'Borrar historial', 'BORRAR')) { download(); if (await save(L.clearHistory(), 'Historial borrado')) closeDialog(); } },
+  share: async () => { const u = new URL('estudiante/', document.baseURI).href; try { await navigator.clipboard.writeText(u); toast('Enlace copiado'); } catch { toast(u); } },
+  signout: () => store.signOut(),
   install: async () => { await installEvent.prompt(); installEvent = null; closeDialog(); },
 };
 
@@ -313,12 +305,12 @@ export function start(s) {
   $('#dialog').addEventListener('close', () => { live = null; });
   // Al volver a la app otro día, "Hoy" debe mostrar el día correcto.
   let day = L.dayKey(new Date()); document.addEventListener('visibilitychange', () => { const k = L.dayKey(new Date()); if (!document.hidden && k !== day) { day = k; ui.at = new Date(); render(); } });
-  const splash = m => { $('#app').innerHTML = out(html`<div class="splash"><img src="${ICON}" alt="" width="96" height="96"><p role="status">${m}</p></div>`); };
+  const splash = (m, out_) => { $('#app').innerHTML = out(html`<div class="splash"><img src="${ICON}" alt="" width="96" height="96"><p role="status">${m}</p>${out_ && store.signOut && html`<button class="btn" data-do="signout">Usar otra cuenta</button>`}</div>`); };
   splash('Cargando los datos del estudio…');
   store.subscribe((data, meta) => {
     cached = meta.cached;
     if (!data) return splash('No hay conexión y este dispositivo aún no tiene datos guardados. Conéctate a internet para empezar.');
     const changed = JSON.stringify(data) !== JSON.stringify(D); D = data;
     if (changed || !$('main')) { render(); if (live && $('#dialog').open) live(); } else status();
-  }, e => { console.error(e); splash(e.code === 'permission-denied' ? 'Firebase no permitió leer los datos. Revisa las reglas de Firestore.' : 'No se pudieron cargar los datos. Vuelve a abrir la app para intentarlo de nuevo.'); });
+  }, e => { console.error(e); splash(e.code === 'permission-denied' ? `La cuenta ${store.account || ''} no tiene acceso a la gestión del estudio.` : 'No se pudieron cargar los datos. Vuelve a abrir la app para intentarlo de nuevo.', e.code === 'permission-denied'); });
 }

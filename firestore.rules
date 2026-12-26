@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo las cuentas del estudio. Las estudiantes pasan por /api/estudiante y nunca leen la base.
+    function estudio() {
+      return request.auth != null && request.auth.token.email_verified
+        && request.auth.token.email in ['CORREO_DEL_ESTUDIO@gmail.com'];
+    }
+    match /estudio/principal {
+      allow read, create, update: if estudio();
+    }
+  }
+}

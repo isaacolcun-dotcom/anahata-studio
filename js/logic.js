@@ -86,12 +86,17 @@ export function summary(D, from, to) {
   };
 }
 
+export const sameEmail = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+
 // ── Cambios ────────────────────────────────────────────────────────
 const student = (D, id) => D.students.find(s => s.id === id) || fail('Esta estudiante ya no existe.');
 const patchById = (list, id, fn) => list.map(x => x.id === id ? fn(x) : x);
 
 export const saveStudent = (id, f) => D => {
   if (!f.name) fail('Escribe el nombre de la estudiante.');
+  // El correo da acceso a la vista de estudiante: no puede repetirse.
+  const twin = f.email && D.students.find(s => s.id !== id && sameEmail(s.email, f.email));
+  if (twin) fail(`${twin.name} ya usa ese correo.`);
   if (!id) return { students: [...D.students, { id: uid(), ...f, packages: [], createdAt: new Date().toISOString() }] };
   student(D, id);
   return { students: patchById(D.students, id, s => ({ ...s, ...f })) };
