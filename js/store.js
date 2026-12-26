@@ -1,11 +1,18 @@
 // Conexión con Firebase. Usa el mismo documento de siempre: estudio/principal.
 import { normalize, UserError } from './logic.js';
 
-export function firebaseStore(firebase, config) {
-  firebase.initializeApp(config);
+export function firebaseStore(firebase, user) {
   const db = firebase.firestore();
   db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-  return documentStore(db, () => firebase.firestore.FieldValue.serverTimestamp());
+  return {
+    ...documentStore(db, () => firebase.firestore.FieldValue.serverTimestamp()),
+    account: user.email,
+    async signOut() {
+      await firebase.auth().signOut();
+      await db.terminate().then(() => db.clearPersistence()).catch(() => {});
+      location.reload();
+    },
+  };
 }
 
 export function documentStore(db, timestamp, isOnline = () => navigator.onLine) {

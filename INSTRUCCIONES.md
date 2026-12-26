@@ -46,7 +46,7 @@ const firebaseConfig = {
 
 ## PASO 2 — Agregar tu configuración
 
-Abre `js/main.js` y reemplaza los valores con los de tu proyecto Firebase.
+Abre `js/session.js` y reemplaza los valores con los de tu proyecto Firebase.
 
 ---
 
@@ -98,13 +98,16 @@ Si quieres usar `anahata.com.mx` o similar:
 
 ---
 
-## Seguridad
+## Inicio de sesión y vista de estudiante
 
-La app todavía no pide iniciar sesión. Mientras las reglas de Firestore permitan el acceso público,
-cualquier persona con la dirección del proyecto podría leer o borrar los datos. El siguiente paso
-recomendado es activar Firebase Authentication y limitar las reglas a las cuentas del estudio.
+Haz los pasos 1 a 3 **antes** de publicar y el 4 justo después.
 
-No uses reglas con fecha de caducidad: al vencer, la app deja de funcionar.
+1. **Firebase → Authentication → Método de acceso:** activa Google. En **Configuración → Dominios autorizados**, agrega la dirección de tu app en Vercel.
+2. **Firebase → Configuración del proyecto → Cuentas de servicio:** genera una clave privada. Es un archivo secreto: no lo subas a GitHub ni lo envíes por mensaje.
+3. **Vercel → Settings → Environment Variables:** crea `FIREBASE_SERVICE_ACCOUNT` y pega el contenido completo del archivo. Después borra el archivo.
+4. **Firebase → Firestore → Reglas:** copia `firestore.rules`, cambia el correo de ejemplo por los del estudio y publica. Hasta este paso los datos siguen sin protección.
+
+Cada estudiante entra en `/estudiante/` con el correo de Google que aparece en su ficha.
 
 ## Copia de seguridad
 

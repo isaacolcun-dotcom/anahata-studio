@@ -87,3 +87,11 @@ dialog{border:0;border-radius:12px;padding:24px;margin:auto;width:min(540px,calc
  #toast{bottom:84px;width:max-content}dialog{padding:18px}
 }
 @media print{.side,.tab-bar,.tools,#toast{display:none!important}main{margin:0;padding:0}body{background:#fff}.panel{border:1px solid var(--line)}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Inicio de sesión y vista de estudiante */
+main.login{margin:auto;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;max-width:440px;padding:24px}.login img{border-radius:24px}.login p{font-size:19px;color:var(--soft)}.login .btn{margin-top:12px;min-height:52px;padding:0 28px;font-size:19px}#login-error{color:var(--red);font-weight:700;font-size:17px}
+main.narrow{max-width:1040px}.balance{background:var(--leaf);border-radius:10px;padding:18px 20px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;font-size:19px}.balance p:first-child{display:flex;align-items:baseline;gap:10px;font-weight:700}
+.scroll-days{display:flex!important;overflow-x:auto;gap:8px;padding:3px 3px 10px;margin:0 -3px 14px}.scroll-days button{flex:0 0 62px;text-align:center;padding:8px 0;border-radius:8px;background:var(--paper);position:relative}.scroll-days b{display:block;font-size:23px;font-weight:800}.scroll-days [aria-pressed=true]{background:var(--moss);color:#fff}.scroll-days [aria-pressed=true] b{color:#fff}.scroll-days em{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--bronze)}.scroll-days [aria-pressed=true] em{background:#fff}
+.class-row.student{grid-template-columns:92px 170px minmax(0,1fr) 124px;margin-top:8px}.class-row.student:hover{background:var(--paper)}.student .kind small{display:block;font-weight:400}.student>.btn,.student>.muted{justify-self:end}.student .spots i{width:22px;height:22px}.spots .taken{background:#AEB8A0}.btn.primary:disabled:hover{background:var(--moss)}
+.gap-top{margin-top:10px}.note{margin-top:10px}.with-action>div.row:hover{background:none}.with-action>small{padding-left:8px;text-align:right}
+@media(max-width:760px){.tab-bar.three{grid-template-columns:repeat(3,1fr)}.class-row.student{grid-template-columns:66px minmax(0,1fr) auto}.class-row.student .spots{grid-row:2}.student .spots i{width:auto;height:auto}}

@@ -1,0 +1,31 @@
+{
+  "name": "Anahata: mis clases",
+  "short_name": "Anahata",
+  "description": "Reserva y consulta tus clases en Anahata",
+  "start_url": "/estudiante/",
+  "display": "standalone",
+  "background_color": "#F1F4EB",
+  "theme_color": "#333F22",
+  "orientation": "any",
+  "lang": "es",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "/estudiante/",
+  "scope": "/estudiante/"
+}
