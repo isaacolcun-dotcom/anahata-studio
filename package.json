@@ -9,6 +9,7 @@
     "node": "22.x"
   },
   "dependencies": {
-    "firebase-admin": "^14.7.0"
+    "@google-cloud/firestore": "^9.4.1",
+    "jose": "^6.3.1"
   }
 }
