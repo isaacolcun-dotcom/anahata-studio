@@ -4,11 +4,14 @@
   "description": "Gestión de clases, estudiantes y recibos para Anahata Yoga & Pole Dance",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF6F1",
-  "theme_color": "#C4856A",
-  "orientation": "portrait-primary",
+  "background_color": "#F1F4EB",
+  "theme_color": "#333F22",
+  "orientation": "any",
   "lang": "es",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
@@ -23,7 +26,6 @@
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [],
   "shortcuts": [
     {
       "name": "Calendario",

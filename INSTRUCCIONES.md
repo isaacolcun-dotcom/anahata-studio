@@ -44,24 +44,9 @@ const firebaseConfig = {
 
 ---
 
-## PASO 2 — Agregar tu configuración al archivo index.html
+## PASO 2 — Agregar tu configuración
 
-1. Abre el archivo `index.html` con un editor de texto
-   - En Windows: clic derecho → "Abrir con" → Bloc de notas
-   - En Mac: clic derecho → "Abrir con" → TextEdit
-2. Busca esta sección cerca de la línea 200:
-
-```js
-const FIREBASE_CONFIG = {
-  apiKey:            "REEMPLAZA_CON_TU_API_KEY",
-  authDomain:        "REEMPLAZA_CON_TU_PROJECT_ID.firebaseapp.com",
-  projectId:         "REEMPLAZA_CON_TU_PROJECT_ID",
-  ...
-};
-```
-
-3. Reemplaza cada valor `"REEMPLAZA_..."` con los valores de tu proyecto Firebase
-4. Guarda el archivo
+Abre `js/main.js` y reemplaza los valores con los de tu proyecto Firebase.
 
 ---
 
@@ -86,12 +71,7 @@ Usaremos **Vercel** — es gratuito y muy sencillo.
 1. Ve a **https://vercel.com** y crea una cuenta gratuita (puedes usar tu cuenta de Google)
 2. Haz clic en **"Add New → Project"**
 3. Selecciona **"Deploy from CLI"** o usa la opción de arrastrar archivos:
-   - Haz clic en **"Upload"** o arrastra tu carpeta con los 4 archivos:
-     - `index.html`
-     - `manifest.json`
-     - `sw.js`
-     - `icon-192.png`
-     - `icon-512.png`
+   - Haz clic en **"Upload"** o arrastra la carpeta completa del proyecto
 4. Vercel te dará una URL como: `https://anahata-studio.vercel.app`
 5. ¡Listo! Esa es la dirección de tu app.
 
@@ -118,36 +98,28 @@ Si quieres usar `anahata.com.mx` o similar:
 
 ---
 
-## Reglas de seguridad en Firestore (recomendado)
+## Seguridad
 
-Por defecto, tu base de datos está abierta. Para mayor seguridad, en Firebase Console:
+La app todavía no pide iniciar sesión. Mientras las reglas de Firestore permitan el acceso público,
+cualquier persona con la dirección del proyecto podría leer o borrar los datos. El siguiente paso
+recomendado es activar Firebase Authentication y limitar las reglas a las cuentas del estudio.
 
-1. Ve a **Firestore Database → Reglas**
-2. Reemplaza el contenido con esto:
+No uses reglas con fecha de caducidad: al vencer, la app deja de funcionar.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /estudio/{document=**} {
-      allow read, write: if request.time < timestamp.date(2025, 12, 31);
-    }
-  }
-}
-```
+## Copia de seguridad
 
-Esto limita el acceso a una fecha específica. Para protección real con contraseña, 
-consulta la documentación de Firebase Authentication.
+En **Ajustes → Descargar copia** se guarda un archivo con todos los datos. Contiene nombres y teléfonos:
+guárdalo en un lugar privado. Con **Restaurar una copia** se reemplazan los datos actuales por los del archivo.
 
 ---
 
 ## Preguntas frecuentes
 
 **¿Los datos están seguros?**
-Sí, se guardan en los servidores de Google (Firebase) con cifrado. Nadie más puede ver tu información a menos que tenga tu configuración.
+Se guardan en los servidores de Google (Firebase). Quién puede leerlos depende de las reglas de Firestore: consulta la sección Seguridad.
 
 **¿Funciona sin internet?**
-Sí, gracias al Service Worker. Puedes ver los datos en modo offline y se sincronizan cuando vuelve la conexión.
+Puedes consultar los datos ya cargados. Para guardar cambios hace falta conexión; así un dispositivo desactualizado no reemplaza lo que guardó otro.
 
 **¿Puedo usarlo en múltiples dispositivos?**
 Sí. Como los datos están en Firebase, si abres la app en tu teléfono y en la computadora del estudio, verás exactamente lo mismo en tiempo real.
